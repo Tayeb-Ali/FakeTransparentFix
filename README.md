@@ -33,14 +33,22 @@ Run the installation script in your terminal:
 chmod +x install.sh
 ./install.sh
 ```
+The script creates a project-local `.venv` (no system-wide installs) and prints the exact run command.
 
 ### 🪟 Windows
 Double-click the `install.bat` file, or run it in your Command Prompt/PowerShell:
 ```bat
 install.bat
 ```
+This also creates a local `.venv` and prints the run command.
 
-> **Manual Install:** `pip install -r requirements.txt`
+> **Manual Install (virtual environment recommended):**
+> ```bash
+> python3 -m venv .venv
+> .venv/bin/python -m pip install -r requirements.txt   # Windows: .venv\Scripts\python
+> ```
+
+> The U2Net model (~170 MB) downloads on first run; its SHA256 checksum is verified before it is loaded.
 
 ---
 
@@ -60,6 +68,17 @@ python main.py -i path/to/messy/images -o path/to/clean/images
 ```
 
 The script will automatically detect the subject, generate an alpha mask, merge it, and save the result as a true transparent PNG or output format.
+
+### Options:
+| Flag | Description |
+|---|---|
+| `-i, --input` | Input image file or folder (required) |
+| `-o, --output` | Output folder (default: `output`) |
+| `--model-path` | Path to `u2net.onnx` (default: `u2net.onnx` in the working directory; downloaded + checksum-verified if missing) |
+| `--snap-alpha` | Snap near-transparent alpha to 0 and near-opaque alpha to 255 |
+| `--keep-largest-component` | Keep only the largest mask component, removing stray background blobs |
+
+Exit codes: `0` = all images processed, `1` = at least one image failed, `2` = invalid input path. A summary (`Done: N processed, M failed.`) is printed at the end of batch runs.
 
 ---
 
